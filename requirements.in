@@ -1,0 +1,7 @@
+# ------ [DIRECT DEPENDENCIES] ------
+# requirements.txt is generated from here with every version pinned:
+# uv pip compile requirements.in --universal --python-version 3.12 --no-annotate -o requirements.txt
+fastapi
+uvicorn
+websockets
+pillow

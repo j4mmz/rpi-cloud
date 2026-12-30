@@ -1,0 +1,58 @@
+# ------ [MYCLOUD] ------
+# Start with `docker compose up -d --build` and stop with `docker compose down`; files and users are kept.
+# Settings go in a .env file (see .env.example). For HTTPS, combine it with compose.https.yaml.
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "5m", max-file: "3" }
+
+services:
+  mycloud:
+    # ------ [IMAGE] ------
+    # Built locally with the user that owns the storage and data folders.
+    build:
+      context: .
+      args:
+        UID: ${MYCLOUD_UID:-1000}
+        GID: ${MYCLOUD_GID:-1000}
+    image: mycloud-pi
+
+    # ------ [PORT] ------
+    # Published only on this machine unless MYCLOUD_BIND says otherwise.
+    ports:
+      - "${MYCLOUD_BIND:-127.0.0.1}:${MYCLOUD_PORT:-8001}:8000"
+
+    # ------ [SETTINGS] ------
+    # Same names as in .env. An empty value means "use the default".
+    environment:
+      MYCLOUD_USER: ${MYCLOUD_USER:-admin}
+      MYCLOUD_INITIAL_PASSWORD: ${MYCLOUD_INITIAL_PASSWORD:-}
+      MYCLOUD_SESSION_HOURS: ${MYCLOUD_SESSION_HOURS:-8}
+      MYCLOUD_QUOTA_GB: ${MYCLOUD_QUOTA_GB:-0}
+      MYCLOUD_MAX_UPLOAD_GB: ${MYCLOUD_MAX_UPLOAD_GB:-0}
+      MYCLOUD_TRASH_DAYS: ${MYCLOUD_TRASH_DAYS:-30}
+      MYCLOUD_RATE_LIMIT: ${MYCLOUD_RATE_LIMIT:-1200}
+      MYCLOUD_BACKUP_HOURS: ${MYCLOUD_BACKUP_HOURS:-24}
+      MYCLOUD_BACKUP_KEEP: ${MYCLOUD_BACKUP_KEEP:-7}
+      MYCLOUD_BACKUP_DIR: ${MYCLOUD_BACKUP_DIR:-}
+      MYCLOUD_TRUSTED_PROXIES: ${MYCLOUD_TRUSTED_PROXIES:-}
+      MYCLOUD_SECURE_COOKIE: ${MYCLOUD_SECURE_COOKIE:-auto}
+
+    # ------ [VOLUMES] ------
+    # Files on one side; users, signing key, database and backups on the other.
+    volumes:
+      - ${MYCLOUD_STORAGE_PATH:-./storage}:/app/storage
+      - ${MYCLOUD_DATA_PATH:-./data}:/app/data
+
+    # ------ [LIMITS] ------
+    # No privileges, read-only image, capped memory and processes, and logs that cannot fill the disk.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: ${MYCLOUD_MEMORY:-1g}
+    pids_limit: 200
+    logging: *logs
+
+    # ------ [RESTART] ------
+    # Does not start by itself by default. On a server, set MYCLOUD_RESTART=unless-stopped.
+    restart: ${MYCLOUD_RESTART:-no}

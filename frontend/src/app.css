@@ -1,0 +1,60 @@
+/* ------ [DESIGN TOKENS] ------
+   Colours and easing shared by every component. */
+:root {
+  --bg: #031311;
+  --glass: rgba(3, 19, 17, 0.84);
+  --line: rgba(120, 240, 200, 0.18);
+  --teal: #58c7a6;
+  --mint: #a8f0d6;
+  --white: #eafff7;
+  --dim: #74bda8;
+  --cyan: #5fd6d0;
+  --hot: #ff5630;
+  --hot-ink: #180300;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: dark;
+}
+
+/* ------ [BASE] ------
+   Page background, font and lower case everywhere except inside .raw. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body { background: radial-gradient(1000px 700px at 66% 55%, #0a3a35, var(--bg) 76%) fixed var(--bg); color: var(--mint); font: 400 15px/1.45 'IBM Plex Mono', ui-monospace, monospace; text-transform: lowercase; overflow: hidden; }
+
+@media (max-width: 1000px) {
+  body { overflow: auto; }
+}
+
+::selection { background: var(--hot); color: var(--hot-ink); }
+* { scrollbar-width: thin; scrollbar-color: var(--teal) transparent; }
+button, input { font: inherit; color: inherit; }
+button { text-transform: inherit; }
+.raw { text-transform: none; }
+
+/* ------ [BUTTONS] ------
+   Normal, main and dangerous variants. */
+.btn { padding: 0.55rem 1rem; border: 1px solid var(--teal); background: var(--glass); color: var(--mint); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.12s, color 0.12s; }
+.btn:hover:not(:disabled) { background: var(--teal); color: #03211b; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.main { background: var(--mint); border-color: var(--mint); color: #03211b; }
+.btn.main:hover:not(:disabled) { background: #fff; }
+.btn.hot { background: var(--hot); border-color: var(--hot); color: var(--hot-ink); }
+.btn.hot:hover:not(:disabled) { background: #ff8465; }
+button:focus-visible, .row:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
+/* ------ [TEXT FIELDS AND ERRORS] ------
+   Inputs and the message shown below them. */
+.input { width: 100%; padding: 0.5rem 0.7rem; background: var(--glass); border: 1px solid var(--teal); border-radius: 0; caret-color: var(--hot); }
+.input::placeholder { color: var(--dim); }
+.input:focus { outline: none; border-color: var(--white); }
+
+.err { margin: 0.7rem 0 0; color: #ff8a6d; }
+
+/* ------ [MOTION] ------
+   Blink for lost connections; everything stops if the system asks for reduced motion. */
+@keyframes blink { 50% { opacity: 0.25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

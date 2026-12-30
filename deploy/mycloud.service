@@ -1,0 +1,30 @@
+# ------ [MYCLOUD WITHOUT DOCKER] ------
+# systemd service for an installation in /opt/mycloud that belongs to the user "mycloud". See docs/INSTALL.md.
+[Unit]
+Description=MyCloud Pi
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+# ------ [EXECUTION] ------
+# Listens on this machine only: put a proxy with HTTPS in front. 127.0.0.1 is the address that proxy connects from.
+[Service]
+User=mycloud
+Group=mycloud
+WorkingDirectory=/opt/mycloud
+Environment=MYCLOUD_STORAGE=/opt/mycloud/storage
+Environment=MYCLOUD_DATA=/opt/mycloud/data
+Environment=MYCLOUD_TRUSTED_PROXIES=127.0.0.1
+ExecStart=/opt/mycloud/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001 --no-server-header --no-proxy-headers --no-access-log
+Restart=on-failure
+RestartSec=5
+
+# ------ [HARDENING] ------
+# No new privileges, and the rest of the system is read-only.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mycloud/storage /opt/mycloud/data
+
+[Install]
+WantedBy=multi-user.target

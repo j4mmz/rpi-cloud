@@ -1,0 +1,21 @@
+# ------ [PRIVATE DATA] ------
+# Files, users, keys, certificates and settings of this installation.
+.env
+data/
+storage/
+backups/
+caddy/data/
+caddy/config/
+
+# ------ [GENERATED FILES] ------
+# Dependencies, caches and builds.
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+
+# ------ [FRONTEND SOURCES] ------
+# Some Python templates ignore every lib/ folder; this one holds the components.
+!frontend/src/lib/
+!frontend/src/lib/**

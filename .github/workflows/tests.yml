@@ -1,0 +1,43 @@
+# ------ [CONTINUOUS INTEGRATION] ------
+# API tests, Svelte checks and build of the Docker image on every push.
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  # ------ [BACKEND] ------
+  # Same Python version as the image.
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  # ------ [FRONTEND] ------
+  # Warnings count as errors.
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  # ------ [IMAGE] ------
+  # Only checks that it can be built.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

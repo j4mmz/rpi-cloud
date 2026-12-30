@@ -1,0 +1,37 @@
+# ------ [SITE] ------
+# HTTPS in front of MyCloud, used by compose.https.yaml. The address comes from MYCLOUD_DOMAIN.
+{$MYCLOUD_DOMAIN} {
+	# ------ [COMPRESSION] ------
+	# Text only: photos, videos and ZIP files are already compressed.
+	encode zstd gzip {
+		match {
+			header Content-Type text/*
+			header Content-Type application/json*
+			header Content-Type application/javascript*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	# ------ [PROXY] ------
+	# No buffering and no time limits, for large uploads and long downloads.
+	reverse_proxy mycloud:8000 {
+		flush_interval -1
+		transport http {
+			read_timeout 0
+			write_timeout 0
+		}
+	}
+
+	# ------ [HEADERS] ------
+	# Browsers will only use HTTPS with this site for one year.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# ------ [REQUEST SIZE] ------
+	# Unlimited here: the application applies its own maximum size, quota and disk margin.
+	request_body {
+		max_size 0
+	}
+}

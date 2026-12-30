@@ -1,0 +1,41 @@
+# ------ [HTTPS WITH CADDY] ------
+# docker compose -f compose.yaml -f compose.https.yaml up -d --build
+# Caddy receives the visits and forwards them through an internal network; MyCloud no longer publishes its port.
+services:
+  # ------ [MYCLOUD BEHIND THE PROXY] ------
+  # Trusts the forwarded headers of the internal network only, and always marks the cookie as Secure.
+  mycloud:
+    ports: !reset []
+    environment:
+      MYCLOUD_TRUSTED_PROXIES: 172.30.80.0/24
+      MYCLOUD_SECURE_COOKIE: "1"
+    networks: [mycloud_net]
+
+  # ------ [CADDY] ------
+  # A public domain gets a Let's Encrypt certificate; a local name or an IP address gets one from Caddy's internal CA.
+  # Certificates are stored in caddy/data: keep that folder.
+  caddy:
+    image: caddy:2.11-alpine
+    depends_on: [mycloud]
+    ports:
+      - "${MYCLOUD_HTTPS_BIND:-0.0.0.0}:${MYCLOUD_HTTPS_PORT:-443}:443"
+      - "${MYCLOUD_HTTPS_BIND:-0.0.0.0}:${MYCLOUD_HTTP_PORT:-80}:80"
+    environment:
+      MYCLOUD_DOMAIN: ${MYCLOUD_DOMAIN:-mycloud.local}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    networks: [mycloud_net]
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+    restart: ${MYCLOUD_RESTART:-no}
+
+# ------ [INTERNAL NETWORK] ------
+# Fixed subnet, so the application knows exactly which proxy to trust. Change it in both places if it clashes.
+networks:
+  mycloud_net:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24

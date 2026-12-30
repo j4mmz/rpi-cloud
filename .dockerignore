@@ -1,0 +1,18 @@
+# ------ [OUT OF THE IMAGE] ------
+# Private data, development files and documentation never reach the Docker build.
+.git
+.github
+.env
+.venv
+data
+storage
+**/__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/dist
+tests
+caddy
+docs
+deploy
+*.md
+LICENSE
